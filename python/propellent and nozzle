@@ -1,0 +1,152 @@
+import math
+
+G0 = 9.80665  # m/s^2
+
+
+def calc_expansion_ratio(gamma: float, pressure_ratio: float) -> float:
+  if pressure_ratio <= 1.0:
+    return 1.0
+  m_e_sq = (2.0 / (gamma - 1.0)) * (
+      (pressure_ratio ** ((gamma - 1.0) / gamma)) - 1.0
+  )
+  m_e = math.sqrt(m_e_sq)
+  term = (2.0 / (gamma + 1.0)) * (1.0 + 0.5 * (gamma - 1.0) * m_e_sq)
+  exponent = (gamma + 1.0) / (2.0 * (gamma - 1.0))
+  return (1.0 / m_e) * (term**exponent)
+
+
+def prompt_float(prompt_text: str, default: float | None = None) -> float:
+  while True:
+    raw = input(prompt_text).strip()
+    if raw == "" and default is not None:
+      return default
+    try:
+      return float(raw)
+    except ValueError:
+      print("Invalid number. Please enter a numeric value.")
+
+
+def prompt_pressures_mpa(
+    default: list[float] | None = None,
+) -> list[float]:
+  default = default or [3.0, 4.0, 5.0, 6.0, 7.0]
+  while True:
+    raw = input(
+        "Chamber pressures Pc sweep in MPa (comma-separated, Enter for"
+        f" {default}): "
+    ).strip()
+    if raw == "":
+      return default
+    try:
+      values = [float(x.strip()) for x in raw.split(",") if x.strip()]
+      if values:
+        return values
+    except ValueError:
+      pass
+    print(
+        "Invalid input. Enter numbers separated by commas, e.g. 3.0, 4.0, 5.0,"
+        " 6.0, 7.0"
+    )
+
+
+def size_solid_propellants(
+    mission: dict, propellants: list[dict], pressures_mpa: list[float]
+) -> None:
+  I_t = mission["total_impulse_Ns"]
+  t_b = mission["burn_time_s"]
+  P_e = mission["exit_pressure_Pa"]
+  F_avg = I_t / t_b
+
+  print(
+      f"\nMission: It = {I_t} N*s | tb = {t_b} s | F_avg = {F_avg:.1f} N | Pe ="
+      f" {P_e / 1e6:.6f} MPa\n"
+  )
+
+  for prop in propellants:
+    name = prop["name"]
+    Isp = prop["Isp_s"]
+    rho = prop["rho_kg_m3"]
+    c_star = prop["c_star_m_s"]
+    gamma = prop["gamma"]
+    CF = prop["CF"]
+    r_mm_s = prop["burn_rate_mm_s_at_5MPa"]
+
+    m_p = I_t / (Isp * G0) if Isp > 0 else 0.0
+    V_p_L = (m_p / rho) * 1000.0 if rho > 0 else 0.0
+    m_dot = m_p / t_b if t_b > 0 else 0.0
+    w_mm = r_mm_s * t_b
+
+    print(f"=== {name} ===")
+    print(
+        f"mp = {m_p:.3f} kg | Vp = {V_p_L:.3f} L | m_dot = {m_dot:.4f} kg/s | w"
+        f" = {w_mm:.1f} mm"
+    )
+    print(
+        f"{'Pc (MPa)':>9} | {'Dt (mm)':>8} | {'c* (m/s)':>8} | {'Eps':>7} |"
+        f" {'De (mm)':>8}"
+    )
+    print("-" * 52)
+
+    for pc_mpa in pressures_mpa:
+      pc_pa = pc_mpa * 1e6
+      A_t = F_avg / (CF * pc_pa) if (CF > 0 and pc_pa > 0) else 0.0
+      D_t_mm = math.sqrt(4.0 * A_t / math.pi) * 1000.0 if A_t > 0 else 0.0
+      eps = calc_expansion_ratio(gamma, pc_pa / P_e) if P_e > 0 else 1.0
+      A_e = eps * A_t
+      D_e_mm = math.sqrt(4.0 * A_e / math.pi) * 1000.0 if A_e > 0 else 0.0
+
+      marker = " <-- baseline" if abs(pc_mpa - 5.0) < 1e-9 else ""
+      print(
+          f"{pc_mpa:9.1f} | {D_t_mm:8.2f} | {c_star:8.1f} | {eps:7.2f} |"
+          f" {D_e_mm:8.2f}{marker}"
+      )
+    print()
+
+
+def main() -> None:
+  print("--- Mission Parameters ---")
+  mission_params = {
+      "total_impulse_Ns": prompt_float("Total impulse It (N*s): "),
+      "burn_time_s": prompt_float("Burn time tb (s): "),
+      "exit_pressure_Pa": prompt_float(
+          "Nozzle exit pressure Pe (Pa) [default 101325]: ", default=101325.0
+      ),
+  }
+
+  num_props = int(
+      prompt_float(
+          "Number of propellants to compare [default 3]: ", default=3.0
+      )
+  )
+  propellant_inputs = []
+
+  for i in range(1, num_props + 1):
+    print(f"\n--- Propellant {i} ---")
+    default_name = f"Propellant {i}"
+    raw_name = input(f"Name [default {default_name}]: ").strip()
+    name = raw_name if raw_name else default_name
+
+    propellant_inputs.append({
+        "name": name,
+        "Isp_s": prompt_float("Specific impulse Isp (s): "),
+        "rho_kg_m3": prompt_float("Density rho (kg/m^3): "),
+        "c_star_m_s": prompt_float("Characteristic velocity c* (m/s): "),
+        "gamma": prompt_float(
+            "Specific heat ratio gamma [default 1.20]: ", default=1.20
+        ),
+        "CF": prompt_float(
+            "Thrust coefficient CF [default 1.50]: ", default=1.50
+        ),
+        "burn_rate_mm_s_at_5MPa": prompt_float(
+            "Burn rate at 5 MPa (mm/s): "
+        ),
+    })
+
+  print("\n--- Pressure Sweep ---")
+  pc_sweep_mpa = prompt_pressures_mpa([3.0, 4.0, 5.0, 6.0, 7.0])
+
+  size_solid_propellants(mission_params, propellant_inputs, pc_sweep_mpa)
+
+
+if __name__ == "__main__":
+  main()
