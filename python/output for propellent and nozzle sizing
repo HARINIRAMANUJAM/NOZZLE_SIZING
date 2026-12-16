@@ -1,0 +1,89 @@
+
+Copy of Untitled0.ipynb
+Copy of Untitled0.ipynb_
+
+[ ]
+import math
+
+G0 = 9.80665  # m/s^2
+
+
+def calc_expansion_ratio(gamma: float, pressure_ratio: float) -> float:
+  if pressure_ratio <= 1.0:
+    return 1.0
+  m_e_sq = (2.0 / (gamma - 1.0)) * (
+      (pressure_ratio ** ((gamma - 1.0) / gamma)) - 1.0
+…if __name__ == "__main__":
+  main()
+
+--- Mission Parameters ---
+Total impulse It (N*s): 5000
+Burn time tb (s): 5
+Nozzle exit pressure Pe (Pa) [default 101325]: 
+Number of propellants to compare [default 3]: 
+
+--- Propellant 1 ---
+Name [default Propellant 1]: AP/HTPB
+Specific impulse Isp (s): 255
+Density rho (kg/m^3): 1750
+Characteristic velocity c* (m/s): 1550
+Specific heat ratio gamma [default 1.20]: 1.20
+Thrust coefficient CF [default 1.50]: 
+Burn rate at 5 MPa (mm/s): 7.5
+
+--- Propellant 2 ---
+Name [default Propellant 2]: KNSU
+Specific impulse Isp (s): 130
+Density rho (kg/m^3): 1889
+Characteristic velocity c* (m/s): 900
+Specific heat ratio gamma [default 1.20]: 1.13
+Thrust coefficient CF [default 1.50]: 1.40
+Burn rate at 5 MPa (mm/s): 9.0
+
+--- Propellant 3 ---
+Name [default Propellant 3]: DOUBLE-BASE
+Specific impulse Isp (s): 215
+Density rho (kg/m^3): 1600
+Characteristic velocity c* (m/s): 1420
+Specific heat ratio gamma [default 1.20]: 1.22
+Thrust coefficient CF [default 1.50]: 1.48
+Burn rate at 5 MPa (mm/s): 10.0
+
+--- Pressure Sweep ---
+Chamber pressures Pc sweep in MPa (comma-separated, Enter for [3.0, 4.0, 5.0, 6.0, 7.0]): 
+
+Mission: It = 5000.0 N*s | tb = 5.0 s | F_avg = 1000.0 N | Pe = 0.101325 MPa
+
+=== AP/HTPB ===
+mp = 1.999 kg | Vp = 1.143 L | m_dot = 0.3999 kg/s | w = 37.5 mm
+ Pc (MPa) |  Dt (mm) | c* (m/s) |     Eps |  De (mm)
+----------------------------------------------------
+      3.0 |    16.82 |   1550.0 |    4.80 |    36.84
+      4.0 |    14.57 |   1550.0 |    5.92 |    35.44
+      5.0 |    13.03 |   1550.0 |    6.98 |    34.42 <-- baseline
+      6.0 |    11.89 |   1550.0 |    7.99 |    33.63
+      7.0 |    11.01 |   1550.0 |    8.97 |    32.99
+
+=== KNSU ===
+mp = 3.922 kg | Vp = 2.076 L | m_dot = 0.7844 kg/s | w = 45.0 mm
+ Pc (MPa) |  Dt (mm) | c* (m/s) |     Eps |  De (mm)
+----------------------------------------------------
+      3.0 |    17.41 |    900.0 |    5.37 |    40.35
+      4.0 |    15.08 |    900.0 |    6.70 |    39.04
+      5.0 |    13.49 |    900.0 |    7.98 |    38.09 <-- baseline
+      6.0 |    12.31 |    900.0 |    9.21 |    37.36
+      7.0 |    11.40 |    900.0 |   10.40 |    36.76
+
+=== DOUBLE-BASE ===
+mp = 2.371 kg | Vp = 1.482 L | m_dot = 0.4743 kg/s | w = 50.0 mm
+ Pc (MPa) |  Dt (mm) | c* (m/s) |     Eps |  De (mm)
+----------------------------------------------------
+      3.0 |    16.93 |   1420.0 |    4.66 |    36.54
+      4.0 |    14.67 |   1420.0 |    5.73 |    35.09
+      5.0 |    13.12 |   1420.0 |    6.73 |    34.04 <-- baseline
+      6.0 |    11.97 |   1420.0 |    7.70 |    33.23
+      7.0 |    11.09 |   1420.0 |    8.63 |    32.56
+
+Colab paid products
+-
+Cancel contracts here
