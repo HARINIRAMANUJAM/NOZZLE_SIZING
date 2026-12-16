@@ -1,0 +1,77 @@
+=== Dedicated Nozzle Sizing Calculator ===
+Average thrust F_avg (N): 1000
+Nozzle exit pressure Pe (MPa) [default 0.101325]: 
+Ambient pressure Pa (MPa) [default 0.101325]: 
+Specific heat ratio gamma [default 1.20]: 
+Use fixed CF or compute ideal isentropic CF? (fixed/ideal) [default ideal]: 
+Chamber pressures Pc sweep in MPa [default 3.0, 4.0, 5.0, 6.0, 7.0]: 
+Conical divergent half-angle (deg) for length estimate [default 15]: 
+
+F_avg = 1000.00 N | Pe = 0.101325 MPa | Pa = 0.101325 MPa | gamma = 1.200
+Pc (MPa) |    CF |  Dt (mm) |     Eps |  De (mm) | L_div_cone (mm)
+----------------------------------------------------------------------
+     3.0 | 1.347 |    17.75 |    4.80 |    38.88 |           39.43
+     4.0 | 1.388 |    15.14 |    5.92 |    36.84 |           40.48
+     5.0 | 1.418 |    13.40 |    6.98 |    35.40 |           41.06 <-- baseline
+     6.0 | 1.441 |    12.14 |    7.99 |    34.31 |           41.38
+     7.0 | 1.459 |    11.16 |    8.97 |    33.44 |           41.57
+
+AP/HTPB
+=== Dedicated Nozzle Sizing Calculator ===
+Average thrust F_avg (N): 1000
+Nozzle exit pressure Pe (MPa) [default 0.101325]: 
+Ambient pressure Pa (MPa) [default 0.101325]: 
+Specific heat ratio gamma [default 1.20]: 1.20
+Use fixed CF or compute ideal isentropic CF? (fixed/ideal) [default ideal]: fixed
+Thrust coefficient CF [default 1.50]: 1.50
+Chamber pressures Pc sweep in MPa [default 3.0, 4.0, 5.0, 6.0, 7.0]: 
+Conical divergent half-angle (deg) for length estimate [default 15]: 
+
+F_avg = 1000.00 N | Pe = 0.101325 MPa | Pa = 0.101325 MPa | gamma = 1.200
+Pc (MPa) |    CF |  Dt (mm) |     Eps |  De (mm) | L_div_cone (mm)
+----------------------------------------------------------------------
+     3.0 | 1.500 |    16.82 |    4.80 |    36.84 |           37.36
+     4.0 | 1.500 |    14.57 |    5.92 |    35.44 |           38.94
+     5.0 | 1.500 |    13.03 |    6.98 |    34.42 |           39.91 <-- baseline
+     6.0 | 1.500 |    11.89 |    7.99 |    33.63 |           40.56
+     7.0 | 1.500 |    11.01 |    8.97 |    32.99 |           41.00
+
+DOUBLE-BASE
+=== Dedicated Nozzle Sizing Calculator ===
+Average thrust F_avg (N): 1000
+Nozzle exit pressure Pe (MPa) [default 0.101325]: 
+Ambient pressure Pa (MPa) [default 0.101325]: 
+Specific heat ratio gamma [default 1.20]: 1.22
+Use fixed CF or compute ideal isentropic CF? (fixed/ideal) [default ideal]: fixed
+Thrust coefficient CF [default 1.50]: 1.48
+Chamber pressures Pc sweep in MPa [default 3.0, 4.0, 5.0, 6.0, 7.0]: 
+Conical divergent half-angle (deg) for length estimate [default 15]: 
+
+F_avg = 1000.00 N | Pe = 0.101325 MPa | Pa = 0.101325 MPa | gamma = 1.220
+Pc (MPa) |    CF |  Dt (mm) |     Eps |  De (mm) | L_div_cone (mm)
+----------------------------------------------------------------------
+     3.0 | 1.480 |    16.93 |    4.66 |    36.54 |           36.59
+     4.0 | 1.480 |    14.67 |    5.73 |    35.09 |           38.11
+     5.0 | 1.480 |    13.12 |    6.73 |    34.04 |           39.04 <-- baseline
+     6.0 | 1.480 |    11.97 |    7.70 |    33.23 |           39.65
+     7.0 | 1.480 |    11.09 |    8.63 |    32.56 |           40.08
+
+KNSU
+=== Dedicated Nozzle Sizing Calculator ===
+Average thrust F_avg (N): 1000
+Nozzle exit pressure Pe (MPa) [default 0.101325]: 
+Ambient pressure Pa (MPa) [default 0.101325]: 
+Specific heat ratio gamma [default 1.20]: 1.13
+Use fixed CF or compute ideal isentropic CF? (fixed/ideal) [default ideal]: fixed
+Thrust coefficient CF [default 1.50]: 1.40
+Chamber pressures Pc sweep in MPa [default 3.0, 4.0, 5.0, 6.0, 7.0]: 
+Conical divergent half-angle (deg) for length estimate [default 15]: 
+
+F_avg = 1000.00 N | Pe = 0.101325 MPa | Pa = 0.101325 MPa | gamma = 1.130
+Pc (MPa) |    CF |  Dt (mm) |     Eps |  De (mm) | L_div_cone (mm)
+----------------------------------------------------------------------
+     3.0 | 1.400 |    17.41 |    5.37 |    40.35 |           42.81
+     4.0 | 1.400 |    15.08 |    6.70 |    39.04 |           44.71
+     5.0 | 1.400 |    13.49 |    7.98 |    38.09 |           45.91 <-- baseline
+     6.0 | 1.400 |    12.31 |    9.21 |    37.36 |           46.73
+     7.0 | 1.400 |    11.40 |   10.40 |    36.76 |           47.32
