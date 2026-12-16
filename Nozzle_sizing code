@@ -1,0 +1,103 @@
+import math
+
+# All inputs together in exact prompt order (1 value per line):
+# 1. Average thrust F_avg (N)          -> 1000.0
+# 2. Exit pressure Pe (MPa)             -> 0.101325
+# 3. Ambient pressure Pa (MPa)          -> 0.101325
+# 4. Specific heat ratio gamma          -> 1.20
+# 5. CF mode (fixed/ideal)              -> ideal
+# 6. Pc sweep in MPa                    -> 3.0, 4.0, 5.0, 6.0, 7.0
+# 7. Conical half-angle (deg)           -> 15
+
+PRESET_INPUTS = [
+    "1000.0",
+    "0.101325",
+    "0.101325",
+    "1.20",
+    "ideal",
+    "3.0, 4.0, 5.0, 6.0, 7.0",
+    "15",
+]
+
+USE_PRESET = False  # Set to True to run with PRESET_INPUTS automatically
+
+_preset_iter = iter(PRESET_INPUTS)
+
+
+def read_input(prompt: str) -> str:
+    if USE_PRESET:
+        val = next(_preset_iter)
+        print(f"{prompt}{val}")
+        return val
+    return input(prompt)
+
+
+def expansion_ratio_from_pressure(pc_pa: float, pe_pa: float, gamma: float) -> float:
+    if pc_pa <= pe_pa:
+        return 1.0
+    pr = pe_pa / pc_pa
+    gm1 = gamma - 1.0
+    gp1 = gamma + 1.0
+    term1 = ((gp1 / 2.0) ** (1.0 / gm1)) * (pr ** (1.0 / gamma))
+    term2 = math.sqrt((gp1 / gm1) * (1.0 - (pr ** (gm1 / gamma))))
+    return 1.0 / (term1 * term2)
+
+
+def isentropic_cf(pc_pa: float, pe_pa: float, pa_pa: float, gamma: float) -> float:
+    if pc_pa <= pe_pa:
+        return 0.0
+    gm1 = gamma - 1.0
+    gp1 = gamma + 1.0
+    two_g_gm1 = (2.0 * gamma) / gm1
+    term = two_g_gm1 * ((2.0 / gp1) ** (gp1 / gm1)) * (1.0 - ((pe_pa / pc_pa) ** (gm1 / gamma)))
+    momentum_term = math.sqrt(max(0.0, term))
+    eps = expansion_ratio_from_pressure(pc_pa, pe_pa, gamma)
+    pressure_term = eps * ((pe_pa - pa_pa) / pc_pa)
+    return momentum_term + pressure_term
+
+
+def main() -> None:
+    print("=== Dedicated Nozzle Sizing Calculator ===")
+    f_avg = float(read_input("Average thrust F_avg (N): ").strip())
+    pe_mpa = float(read_input("Nozzle exit pressure Pe (MPa) [default 0.101325]: ").strip() or "0.101325")
+    pa_mpa = float(read_input("Ambient pressure Pa (MPa) [default 0.101325]: ").strip() or "0.101325")
+    gamma = float(read_input("Specific heat ratio gamma [default 1.20]: ").strip() or "1.20")
+
+    cf_mode = read_input("Use fixed CF or compute ideal isentropic CF? (fixed/ideal) [default ideal]: ").strip().lower() or "ideal"
+    fixed_cf = None
+    if cf_mode == "fixed":
+        fixed_cf = float(read_input("Thrust coefficient CF [default 1.50]: ").strip() or "1.50")
+
+    sweep_raw = read_input("Chamber pressures Pc sweep in MPa [default 3.0, 4.0, 5.0, 6.0, 7.0]: ").strip()
+    pc_list = [float(x.strip()) for x in (sweep_raw or "3.0, 4.0, 5.0, 6.0, 7.0").split(",") if x.strip()]
+
+    half_angle_deg = float(read_input("Conical divergent half-angle (deg) for length estimate [default 15]: ").strip() or "15")
+    tan_alpha = math.tan(math.radians(half_angle_deg))
+
+    pe_pa = pe_mpa * 1e6
+    pa_pa = pa_mpa * 1e6
+
+    print(f"\nF_avg = {f_avg:.2f} N | Pe = {pe_mpa:.6f} MPa | Pa = {pa_mpa:.6f} MPa | gamma = {gamma:.3f}")
+    print("Pc (MPa) |    CF |  Dt (mm) |     Eps |  De (mm) | L_div_cone (mm)")
+    print("----------------------------------------------------------------------")
+
+    for pc_mpa in pc_list:
+        pc_pa = pc_mpa * 1e6
+        cf = fixed_cf if fixed_cf is not None else isentropic_cf(pc_pa, pe_pa, pa_pa, gamma)
+        if cf <= 0.0:
+            continue
+
+        at_m2 = f_avg / (cf * pc_pa)
+        dt_mm = math.sqrt((4.0 * at_m2) / math.pi) * 1000.0
+
+        eps = expansion_ratio_from_pressure(pc_pa, pe_pa, gamma)
+        ae_m2 = eps * at_m2
+        de_mm = math.sqrt((4.0 * ae_m2) / math.pi) * 1000.0
+
+        l_cone_mm = ((de_mm - dt_mm) / 2.0) / tan_alpha if tan_alpha > 0 else 0.0
+        marker = " <-- baseline" if abs(pc_mpa - 5.0) < 1e-6 else ""
+        print(f"{pc_mpa:8.1f} | {cf:5.3f} | {dt_mm:8.2f} | {eps:7.2f} | {de_mm:8.2f} | {l_cone_mm:15.2f}{marker}")
+
+
+if __name__ == "__main__":
+    main()
